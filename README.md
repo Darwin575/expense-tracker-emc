@@ -86,26 +86,5 @@ npm install
 npm run dev
 ```
 
-## 📝 API Endpoints
 
-- `GET /api/expenses/` - List all expenses (paginated)
-- `POST /api/expenses/` - Create new expense
-- `GET /api/expenses/{id}/` - Retrieve expense details
-- `PATCH /api/expenses/{id}/` - Update expense
-- `DELETE /api/expenses/{id}/` - Delete expense
 
-## 📚 Documentation
-
-Detailed documentation can be found in the `guides/` directory:
-- [Quick Start Guide](guides/QUICKSTART.md)
-- [Authentication](guides/AUTHENTICATION.md)
-- [Environment Setup](guides/ENV_SETUP.md)
-- [Developer Guide](guides/DEVELOPER_GUIDE.md)
-
-## 🤝 Contributing
-
-Feel free to submit issues and pull requests!
-
-## 📄 License
-
-This project is open-source and available under the MIT License.
