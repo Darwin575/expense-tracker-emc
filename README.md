@@ -50,7 +50,7 @@ The easiest way to get started is to use the included setup script, which handle
 
 1. **Clone the repository**
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/Darwin575/expense-tracker-emc.git
    cd expense-tracker-emc
    ```
 
