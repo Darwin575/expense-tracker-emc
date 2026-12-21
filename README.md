@@ -25,6 +25,8 @@ A full-stack expense tracking application built with Django (backend) and Next.j
 
 The diagram below shows the services and data flow in the Docker Compose setup. It distinguishes the frontend's configured API URL from the API routes Nginx can proxy, and maps the Django feature areas to PostgreSQL.
 
+**Copy or download the [Mermaid diagram source](docs/architecture.mmd)** to reuse or edit it.
+
 ```mermaid
 flowchart LR
     browser([Person / Browser])
