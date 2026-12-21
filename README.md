@@ -68,6 +68,51 @@ flowchart LR
     class db,static data
 ```
 
+<details>
+<summary>Copyable Mermaid source</summary>
+
+```text
+flowchart LR
+    browser([Person / Browser])
+
+    subgraph edge[Web entry and presentation]
+        nginx[Nginx reverse proxy<br/>port 80]
+        frontend[Next.js 14 frontend<br/>port 3000]
+    end
+
+    subgraph backend[Django backend]
+        api[Django REST Framework API<br/>port 8000]
+        auth[Authentication<br/>JWT tokens]
+        features[Expense management<br/>Expenses · Categories · Budgets · Recurring]
+        insights[Insights and utilities<br/>Dashboard · Analytics · Alerts · Exports]
+    end
+
+    db[(PostgreSQL 16<br/>persistent Docker volume)]
+    static[Django static files]
+
+    browser -->|Page requests| nginx
+    nginx -->|/| frontend
+    browser -->|REST requests via NEXT_PUBLIC_API_URL<br/>development default: localhost:8000/api| api
+    nginx -.->|Optional proxy routes: /api/* and /admin/*| api
+    api --> auth
+    api --> features
+    api --> insights
+    auth -->|Users and auth data| db
+    features -->|Expenses, categories, budgets| db
+    insights -->|Read and aggregate data| db
+    nginx -->|/static/*| static
+
+    classDef client fill:#eff6ff,stroke:#3b82f6,color:#172554,stroke-width:1.5px
+    classDef proxy fill:#f5f3ff,stroke:#8b5cf6,color:#2e1065,stroke-width:1.5px
+    classDef service fill:#ecfdf5,stroke:#10b981,color:#064e3b,stroke-width:1.5px
+    classDef data fill:#fff7ed,stroke:#f97316,color:#7c2d12,stroke-width:1.5px
+    class browser client
+    class nginx proxy
+    class frontend,api,auth,features,insights service
+    class db,static data
+```
+</details>
+
 **Request routing note:** `expense-tracker-fe/.env.example` sets `NEXT_PUBLIC_API_URL` to `http://localhost:8000/api`, so browser API calls go directly to Django in that configuration. Nginx is also configured to proxy `/api/` and `/admin/` to Django when those routes are used through Nginx. PostgreSQL persists data in the Compose `postgres_data` volume.
 
 ## 📁 Project Structure
@@ -84,7 +129,7 @@ EMC/
 │   ├── src/
 │   │   ├── app/           # Next.js App Router
 │   │   ├── components/    # React components
-│   │   └── lib/           # Utilities and hooks
+│   │   └── lib/            # Utilities and hooks
 │   ├── Dockerfile
 │   └── package.json
 ├── nginx/                  # Nginx configuration
