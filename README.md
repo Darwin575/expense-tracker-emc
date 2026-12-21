@@ -23,7 +23,7 @@ A full-stack expense tracking application built with Django (backend) and Next.j
 
 ## 🏗️ Architecture
 
-This diagram shows the services and data flow in the Docker Compose setup. The top-down layout and shorter labels are designed to keep the diagram readable at different viewer sizes.
+This diagram shows the services and data flow in the Docker Compose setup. Its top-down layout and concise labels keep it readable in the GitHub Mermaid viewer, including at narrower widths.
 
 **Copy or download the [Mermaid diagram source](docs/architecture.mmd)** to reuse or edit it.
 
@@ -31,34 +31,34 @@ This diagram shows the services and data flow in the Docker Compose setup. The t
 flowchart TB
     browser([Person / Browser])
 
-    subgraph edge[Web entry]
-        direction LR
-        nginx[Nginx<br/>Reverse proxy · :80]
-        frontend[Next.js 14<br/>Web app · :3000]
-        nginx -->|Web pages| frontend
+    subgraph web[Web entry]
+        direction TB
+        nginx[Nginx proxy<br/>Port 80]
+        frontend[Next.js 14<br/>Port 3000]
+        nginx -->|Web| frontend
     end
 
-    subgraph backend[Django services]
-        direction LR
-        api[Django REST API<br/>DRF · :8000]
+    subgraph backend[Django backend]
+        direction TB
+        api[Django REST API<br/>Port 8000]
         auth[Authentication<br/>JWT]
-        expenses[Expenses<br/>Categories · Budgets<br/>Recurring]
-        insights[Dashboard & analytics<br/>Alerts · Exports]
+        expenses[Expenses · Categories<br/>Budgets · Recurring]
+        analytics[Dashboard · Analytics<br/>Alerts · Exports]
         api --> auth
         api --> expenses
-        api --> insights
+        api --> analytics
     end
 
     db[(PostgreSQL 16<br/>Persistent Docker volume)]
     static[Django static files]
 
-    browser -->|Page request| nginx
-    browser -->|REST · localhost:8000/api| api
-    nginx -.->|Optional proxy · /api, /admin| api
+    browser -->|Pages| nginx
+    browser -->|REST API| api
+    nginx -.->|Optional proxy| api
     auth -->|Users| db
     expenses -->|Expense data| db
-    insights -->|Read and aggregate| db
-    nginx -->|/static| static
+    analytics -->|Queries| db
+    nginx -->|Static assets| static
 
     classDef client fill:#eff6ff,stroke:#3b82f6,color:#172554,stroke-width:1.5px
     classDef proxy fill:#f5f3ff,stroke:#8b5cf6,color:#2e1065,stroke-width:1.5px
@@ -66,7 +66,7 @@ flowchart TB
     classDef data fill:#fff7ed,stroke:#f97316,color:#7c2d12,stroke-width:1.5px
     class browser client
     class nginx proxy
-    class frontend,api,auth,expenses,insights service
+    class frontend,api,auth,expenses,analytics service
     class db,static data
 ```
 
@@ -77,34 +77,34 @@ flowchart TB
 flowchart TB
     browser([Person / Browser])
 
-    subgraph edge[Web entry]
-        direction LR
-        nginx[Nginx<br/>Reverse proxy · :80]
-        frontend[Next.js 14<br/>Web app · :3000]
-        nginx -->|Web pages| frontend
+    subgraph web[Web entry]
+        direction TB
+        nginx[Nginx proxy<br/>Port 80]
+        frontend[Next.js 14<br/>Port 3000]
+        nginx -->|Web| frontend
     end
 
-    subgraph backend[Django services]
-        direction LR
-        api[Django REST API<br/>DRF · :8000]
+    subgraph backend[Django backend]
+        direction TB
+        api[Django REST API<br/>Port 8000]
         auth[Authentication<br/>JWT]
-        expenses[Expenses<br/>Categories · Budgets<br/>Recurring]
-        insights[Dashboard & analytics<br/>Alerts · Exports]
+        expenses[Expenses · Categories<br/>Budgets · Recurring]
+        analytics[Dashboard · Analytics<br/>Alerts · Exports]
         api --> auth
         api --> expenses
-        api --> insights
+        api --> analytics
     end
 
     db[(PostgreSQL 16<br/>Persistent Docker volume)]
     static[Django static files]
 
-    browser -->|Page request| nginx
-    browser -->|REST · localhost:8000/api| api
-    nginx -.->|Optional proxy · /api, /admin| api
+    browser -->|Pages| nginx
+    browser -->|REST API| api
+    nginx -.->|Optional proxy| api
     auth -->|Users| db
     expenses -->|Expense data| db
-    insights -->|Read and aggregate| db
-    nginx -->|/static| static
+    analytics -->|Queries| db
+    nginx -->|Static assets| static
 
     classDef client fill:#eff6ff,stroke:#3b82f6,color:#172554,stroke-width:1.5px
     classDef proxy fill:#f5f3ff,stroke:#8b5cf6,color:#2e1065,stroke-width:1.5px
@@ -112,7 +112,7 @@ flowchart TB
     classDef data fill:#fff7ed,stroke:#f97316,color:#7c2d12,stroke-width:1.5px
     class browser client
     class nginx proxy
-    class frontend,api,auth,expenses,insights service
+    class frontend,api,auth,expenses,analytics service
     class db,static data
 ```
 </details>
