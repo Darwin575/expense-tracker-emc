@@ -23,40 +23,42 @@ A full-stack expense tracking application built with Django (backend) and Next.j
 
 ## 🏗️ Architecture
 
-The diagram below shows the services and data flow in the Docker Compose setup. It distinguishes the frontend's configured API URL from the API routes Nginx can proxy, and maps the Django feature areas to PostgreSQL.
+This diagram shows the services and data flow in the Docker Compose setup. The top-down layout and shorter labels are designed to keep the diagram readable at different viewer sizes.
 
 **Copy or download the [Mermaid diagram source](docs/architecture.mmd)** to reuse or edit it.
 
 ```mermaid
-flowchart LR
+flowchart TB
     browser([Person / Browser])
 
-    subgraph edge[Web entry and presentation]
-        nginx[Nginx reverse proxy<br/>port 80]
-        frontend[Next.js 14 frontend<br/>port 3000]
+    subgraph edge[Web entry]
+        direction LR
+        nginx[Nginx<br/>Reverse proxy · :80]
+        frontend[Next.js 14<br/>Web app · :3000]
+        nginx -->|Web pages| frontend
     end
 
-    subgraph backend[Django backend]
-        api[Django REST Framework API<br/>port 8000]
-        auth[Authentication<br/>JWT tokens]
-        features[Expense management<br/>Expenses · Categories · Budgets · Recurring]
-        insights[Insights and utilities<br/>Dashboard · Analytics · Alerts · Exports]
+    subgraph backend[Django services]
+        direction LR
+        api[Django REST API<br/>DRF · :8000]
+        auth[Authentication<br/>JWT]
+        expenses[Expenses<br/>Categories · Budgets<br/>Recurring]
+        insights[Dashboard & analytics<br/>Alerts · Exports]
+        api --> auth
+        api --> expenses
+        api --> insights
     end
 
-    db[(PostgreSQL 16<br/>persistent Docker volume)]
+    db[(PostgreSQL 16<br/>Persistent Docker volume)]
     static[Django static files]
 
-    browser -->|Page requests| nginx
-    nginx -->|/| frontend
-    browser -->|REST requests via NEXT_PUBLIC_API_URL<br/>development default: localhost:8000/api| api
-    nginx -.->|Optional proxy routes: /api/* and /admin/*| api
-    api --> auth
-    api --> features
-    api --> insights
-    auth -->|Users and auth data| db
-    features -->|Expenses, categories, budgets| db
-    insights -->|Read and aggregate data| db
-    nginx -->|/static/*| static
+    browser -->|Page request| nginx
+    browser -->|REST · localhost:8000/api| api
+    nginx -.->|Optional proxy · /api, /admin| api
+    auth -->|Users| db
+    expenses -->|Expense data| db
+    insights -->|Read and aggregate| db
+    nginx -->|/static| static
 
     classDef client fill:#eff6ff,stroke:#3b82f6,color:#172554,stroke-width:1.5px
     classDef proxy fill:#f5f3ff,stroke:#8b5cf6,color:#2e1065,stroke-width:1.5px
@@ -64,7 +66,7 @@ flowchart LR
     classDef data fill:#fff7ed,stroke:#f97316,color:#7c2d12,stroke-width:1.5px
     class browser client
     class nginx proxy
-    class frontend,api,auth,features,insights service
+    class frontend,api,auth,expenses,insights service
     class db,static data
 ```
 
@@ -72,35 +74,37 @@ flowchart LR
 <summary>Copyable Mermaid source</summary>
 
 ```text
-flowchart LR
+flowchart TB
     browser([Person / Browser])
 
-    subgraph edge[Web entry and presentation]
-        nginx[Nginx reverse proxy<br/>port 80]
-        frontend[Next.js 14 frontend<br/>port 3000]
+    subgraph edge[Web entry]
+        direction LR
+        nginx[Nginx<br/>Reverse proxy · :80]
+        frontend[Next.js 14<br/>Web app · :3000]
+        nginx -->|Web pages| frontend
     end
 
-    subgraph backend[Django backend]
-        api[Django REST Framework API<br/>port 8000]
-        auth[Authentication<br/>JWT tokens]
-        features[Expense management<br/>Expenses · Categories · Budgets · Recurring]
-        insights[Insights and utilities<br/>Dashboard · Analytics · Alerts · Exports]
+    subgraph backend[Django services]
+        direction LR
+        api[Django REST API<br/>DRF · :8000]
+        auth[Authentication<br/>JWT]
+        expenses[Expenses<br/>Categories · Budgets<br/>Recurring]
+        insights[Dashboard & analytics<br/>Alerts · Exports]
+        api --> auth
+        api --> expenses
+        api --> insights
     end
 
-    db[(PostgreSQL 16<br/>persistent Docker volume)]
+    db[(PostgreSQL 16<br/>Persistent Docker volume)]
     static[Django static files]
 
-    browser -->|Page requests| nginx
-    nginx -->|/| frontend
-    browser -->|REST requests via NEXT_PUBLIC_API_URL<br/>development default: localhost:8000/api| api
-    nginx -.->|Optional proxy routes: /api/* and /admin/*| api
-    api --> auth
-    api --> features
-    api --> insights
-    auth -->|Users and auth data| db
-    features -->|Expenses, categories, budgets| db
-    insights -->|Read and aggregate data| db
-    nginx -->|/static/*| static
+    browser -->|Page request| nginx
+    browser -->|REST · localhost:8000/api| api
+    nginx -.->|Optional proxy · /api, /admin| api
+    auth -->|Users| db
+    expenses -->|Expense data| db
+    insights -->|Read and aggregate| db
+    nginx -->|/static| static
 
     classDef client fill:#eff6ff,stroke:#3b82f6,color:#172554,stroke-width:1.5px
     classDef proxy fill:#f5f3ff,stroke:#8b5cf6,color:#2e1065,stroke-width:1.5px
@@ -108,7 +112,7 @@ flowchart LR
     classDef data fill:#fff7ed,stroke:#f97316,color:#7c2d12,stroke-width:1.5px
     class browser client
     class nginx proxy
-    class frontend,api,auth,features,insights service
+    class frontend,api,auth,expenses,insights service
     class db,static data
 ```
 </details>
