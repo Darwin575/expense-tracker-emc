@@ -21,6 +21,53 @@ A full-stack expense tracking application built with Django (backend) and Next.j
 - **Docker & Docker Compose** - Containerization
 - **Nginx** - Reverse proxy (production)
 
+## 🏗️ Architecture
+
+The diagram below shows the services and data flow in the Docker Compose setup. It distinguishes the frontend's configured API URL from the API routes Nginx can proxy, and maps the Django feature areas to PostgreSQL.
+
+```mermaid
+flowchart LR
+    browser([Person / Browser])
+
+    subgraph edge[Web entry and presentation]
+        nginx[Nginx reverse proxy<br/>port 80]
+        frontend[Next.js 14 frontend<br/>port 3000]
+    end
+
+    subgraph backend[Django backend]
+        api[Django REST Framework API<br/>port 8000]
+        auth[Authentication<br/>JWT tokens]
+        features[Expense management<br/>Expenses · Categories · Budgets · Recurring]
+        insights[Insights and utilities<br/>Dashboard · Analytics · Alerts · Exports]
+    end
+
+    db[(PostgreSQL 16<br/>persistent Docker volume)]
+    static[Django static files]
+
+    browser -->|Page requests| nginx
+    nginx -->|/| frontend
+    browser -->|REST requests via NEXT_PUBLIC_API_URL<br/>development default: localhost:8000/api| api
+    nginx -.->|Optional proxy routes: /api/* and /admin/*| api
+    api --> auth
+    api --> features
+    api --> insights
+    auth -->|Users and auth data| db
+    features -->|Expenses, categories, budgets| db
+    insights -->|Read and aggregate data| db
+    nginx -->|/static/*| static
+
+    classDef client fill:#eff6ff,stroke:#3b82f6,color:#172554,stroke-width:1.5px
+    classDef proxy fill:#f5f3ff,stroke:#8b5cf6,color:#2e1065,stroke-width:1.5px
+    classDef service fill:#ecfdf5,stroke:#10b981,color:#064e3b,stroke-width:1.5px
+    classDef data fill:#fff7ed,stroke:#f97316,color:#7c2d12,stroke-width:1.5px
+    class browser client
+    class nginx proxy
+    class frontend,api,auth,features,insights service
+    class db,static data
+```
+
+**Request routing note:** `expense-tracker-fe/.env.example` sets `NEXT_PUBLIC_API_URL` to `http://localhost:8000/api`, so browser API calls go directly to Django in that configuration. Nginx is also configured to proxy `/api/` and `/admin/` to Django when those routes are used through Nginx. PostgreSQL persists data in the Compose `postgres_data` volume.
+
 ## 📁 Project Structure
 
 ```
@@ -69,7 +116,7 @@ If you prefer to set up manually or encounter issues with the script:
 ```bash
 cd expense-tracker-be
 python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate  # On Windows: venv\\Scripts\\activate
 pip install -r requirements.txt
 cp .env.example .env      # Configure your environment variables
 python manage.py migrate
@@ -85,6 +132,3 @@ cp .env.example .env.local # Configure your environment variables
 npm install
 npm run dev
 ```
-
-
-
