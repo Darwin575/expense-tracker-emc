@@ -222,27 +222,31 @@ SIMPLE_JWT = {
 }
 
 # CORS settings
-# CORS_ALLOWED_ORIGINS = config(
-#     'CORS_ALLOWED_ORIGINS',
-#     default='http://localhost:3000,http://127.0.0.1:3000'
-# ).split(',')
-
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://192.168.20.159:3000",
-    "http://192.168.20.40:3000",
+    origin.strip().rstrip('/')
+    for origin in config(
+        'CORS_ALLOWED_ORIGINS',
+        default=(
+            'https://expense-tracker-emc.vercel.app,'
+            'http://localhost:3000,'
+            'http://127.0.0.1:3000'
+        ),
+    ).split(',')
+    if origin.strip()
 ]
-
-# NUCLEAR OPTION: Allow all origins and trusted origins
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = True
+
 CSRF_TRUSTED_ORIGINS = [
-    'http://192.168.20.159:8000', 
-    'http://192.168.20.159:3000', 
-    'http://192.168.20.158:3000',  # Frontend Server
-    'http://localhost:3000', 
-    'http://localhost:8000',
-    'http://192.168.20.40:3000',
-    'http://192.168.20.40:8000',
+    origin.strip().rstrip('/')
+    for origin in config(
+        'CSRF_TRUSTED_ORIGINS',
+        default=(
+            'https://expense-tracker-emc.vercel.app,'
+            'https://expense-tracker-emc.onrender.com,'
+            'http://localhost:3000,'
+            'http://127.0.0.1:3000'
+        ),
+    ).split(',')
+    if origin.strip()
 ]
