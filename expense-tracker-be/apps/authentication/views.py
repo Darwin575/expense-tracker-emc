@@ -154,22 +154,31 @@ class RegisterView(APIView):
     User registration endpoint.
     New users have is_active=False until admin approval.
     """
+
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.save()
-            
-            return success_response(data={
-                'email': user.email,
-                'message': 'Registration successful. Your account is pending admin approval.',
-            }, message="Registration successful", status_code=status.HTTP_201_CREATED)
-        
-        # Sanitize errors
-        errors = serializer.errors
-        if 'email' in errors:
-            errors['email'] = ['This email is already registered.']
-        
-        return error_response(message="Registration failed", errors=errors)
+
+            return success_response(
+                data={
+                    "email": user.email,
+                    "message": "Registration successful. Your account is pending admin approval.",
+                },
+                message="Registration successful",
+                status_code=status.HTTP_201_CREATED,
+            )
+
+        errors = serializer.errors.copy()
+        if "email" in errors:
+            errors["email"] = ["This email is already registered."]
+
+        return error_response(
+            message="Registration failed",
+            errors=errors,
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+
 
 
 class MeView(APIView):
