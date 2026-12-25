@@ -306,49 +306,7 @@ export default function CategoriesPage() {
                             <div className="flex flex-col items-center justify-center gap-3 py-12">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-[200px] h-[200px] text-[#6A89A7]" width="512" height="512" viewBox="0 0 512 512"><path fill="currentColor" d="m426.645 273.941l.022 99.392l-170.667 96l-170.667-96l-.021-97.749l42.667 24.939l.021 47.85l106.667 59.99l-.022-74.027l21.502-13.189l21.165 13.018l.021 74.198L384 348.352l-.021-49.493zM208.019 57.681l47.391 27.99l.59-.338l.263.146l44.8281-26.492l179.404 104.569l-45.042 27.651l45.05 26.593l-180.519 105.42l-44.008-27.032l-45.39 27.898l-180.518-105.42l46.046-27.203l-47.552-29.212zM406.934 192l-151.039-83.072L107.892 192l148.003 83.072z" /></svg>
                                 <h1 className="text-2xl font-semibold">No Categories Found</h1>
-                                <p className="text-slate-500 dark:text-slate-400">Try adding a category by clicking add category</p>
-                            </div>
-                        ) : (
-                            paginatedCategories.map((cat: any) => (
-                                <div
-                                    key={cat.id}
-                                    className="bg-white dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-700 p-4 shadow-sm"
-                                >
-                                    <div className="flex justify-between items-start mb-3">
-                                        <div className="flex-1">
-                                            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-1">
-                                                {cat.name}
-                                            </h3>
-                                            {cat.description && (
-                                                <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">
-                                                    {cat.description}
-                                                </p>
-                                            )}
-                                        </div>
-                                        <span
-                                            className="inline-block w-8 h-8 rounded-full border-2 border-slate-300 dark:border-slate-600 ml-3 flex-shrink-0"
-                                            style={{ backgroundColor: cat.color_code }}
-                                        />
-                                    </div>
 
-                                    <div className="flex gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
-                                        <button
-                                            onClick={() => handleEdit(cat)}
-                                            className="flex-1 bg-[#497E21] dark:bg-[#497E21]/80 dark:hover:bg-[#497E21]/70 px-4 py-2 rounded text-white hover:bg-[#497E21]/80 transition-colors text-sm font-medium"
-                                        >
-                                            Edit
-                                        </button>
-                                        <button
-                                            onClick={() => handleDeleteClick(cat.id)}
-                                            className="flex-1 bg-[#D90000] dark:bg-[#D90000]/80 dark:hover:bg-[#D90000]/70 px-4 py-2 rounded text-white hover:bg-[#D90000]/80 transition-colors text-sm font-medium"
-                                        >
-                                            Delete
-                                        </button>
-                                    </div>
-                                </div>
-                            ))
-                        )}
-                    </div>
                     {/* Mobile Card Layout */}
                     <div className="md:hidden space-y-3">
                         {isLoading ? (
