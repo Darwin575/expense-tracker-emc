@@ -12,9 +12,6 @@ import { useToast } from "@/components/Toast";
 import { ConfirmDialog } from '@/components/confirmDialog'
 import { ProtectedRoute } from "@/components/ProtectedRoute"
 
-
-
-
 export default function ExpensesPage() {
     const { data: expenses, isLoading } = useExpenses()
     const { data: categories } = useCategories()
@@ -103,11 +100,6 @@ export default function ExpensesPage() {
     }
 
     const handleEdit = (expense: any) => {
-        // Populate form with expense data
-        // Note: expense.amount is a string in mockData/types usually, careful with parsing
-        // In the hook types, 'amount' is string in Expense but number in CreateExpenseData
-        // We need to match CreateExpenseData structure
-
         setFormData({
             title: expense.title,
             description: expense.description || '',
@@ -143,12 +135,10 @@ export default function ExpensesPage() {
             const submissionData = {
                 ...formData,
                 amount: amountValue as number,
-                // title: selectedCategory ? selectedCategory.name : 'Expense', // REMOVED: Allow user entered title
                 payment_method: 'CASH' as const
             };
 
             if (editingId) {
-                // Update
                 await updateExpense.mutateAsync({
                     id: editingId,
                     ...submissionData,
@@ -156,7 +146,6 @@ export default function ExpensesPage() {
                 })
                 showToast('Expense updated successfully', 'success')
             } else {
-                // Create
                 await createExpense.mutateAsync(submissionData)
                 showToast('Expense added successfully', 'success')
             }
@@ -191,8 +180,6 @@ export default function ExpensesPage() {
         }
     }
 
-
-
     const handleChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
     ) => {
@@ -201,7 +188,6 @@ export default function ExpensesPage() {
             ...prev,
             [name]: name === 'amount' ? value : name === 'category' ? (value ? parseInt(value) : undefined) : value,
         }))
-        // Clear error for the field being edited
         if (name === 'amount' || name === 'date') {
             setErrors(prev => ({ ...prev, [name]: undefined }))
         }
@@ -212,7 +198,6 @@ export default function ExpensesPage() {
         ? expenses
         : (expenses as any)?.results ?? [];
     const filteredExpenses = expenseList?.filter((expense: any) => {
-        // Split search query by spaces to handle multiple terms
         const searchTerms = searchQuery.trim().toLowerCase().split(/\s+/);
 
         const lowerDescription = (expense.description?.toLowerCase() ?? '');
@@ -221,7 +206,6 @@ export default function ExpensesPage() {
         const lowerDate = (expense.date ?? '');
         const lowerCategoryName = (expense.category_name?.toLowerCase() ?? '');
 
-        // Check if ALL terms match at least one field
         const matchesSearch = searchTerms.every(term =>
             lowerDescription.includes(term) ||
             lowerTitle.includes(term) ||
@@ -230,7 +214,6 @@ export default function ExpensesPage() {
             lowerCategoryName.includes(term)
         );
 
-        // Date Range Logic
         const expenseDatePart = expense.date.split('T')[0];
         const [startDate, endDate] = getDateRange(dateFilter);
 
@@ -274,10 +257,9 @@ export default function ExpensesPage() {
         setCurrentPage(1)
     }
 
-    // Handle items per page change
     const handleItemsPerPageChange = (newItemsPerPage: number) => {
         setItemsPerPage(newItemsPerPage)
-        setCurrentPage(1) // Reset to first page when changing items per page
+        setCurrentPage(1)
     }
 
     const requestSort = (key: 'date' | 'amount') => {
@@ -322,11 +304,12 @@ export default function ExpensesPage() {
                     </div>
                 </div>
 
-                <div className="relative mb-6">
+                {/* Search bar — responsive: full width on mobile, 400px on desktop */}
+                <div className="relative mb-6 w-full md:w-[400px]">
                     <input
                         type="text"
                         placeholder="Search"
-                        className="md:w-[400px] md:h-[40px] pl-10 pr-10 py-2.5 rounded-3xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-slate-500 outline-none transition"
+                        className="w-full md:h-[40px] pl-10 pr-10 py-2.5 rounded-3xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-slate-500 outline-none transition"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -340,7 +323,7 @@ export default function ExpensesPage() {
                             </svg>
                         </button>
                     )}
-                    <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none md:right-auto md:left-[365px]">
+                    <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
                         <svg className="w-5 h-5 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
@@ -348,8 +331,6 @@ export default function ExpensesPage() {
                 </div>
 
                 {/* Filters */}
-
-
                 <div className="grid grid-cols-1 md:grid-cols-6 gap-6 mb-6 items-end">
                     {/* Date */}
                     <div>
@@ -391,9 +372,8 @@ export default function ExpensesPage() {
                         </select>
                     </div>
 
-                    {/* Actions (right aligned, no width changes) */}
+                    {/* Actions */}
                     <div className="md:col-start-5 md:col-span-2 flex justify-end gap-3 flex-wrap">
-
                         <button
                             onClick={() => setIsExportModalOpen(true)}
                             className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium px-6 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all duration-200 flex items-center gap-2"
@@ -438,286 +418,207 @@ export default function ExpensesPage() {
                     </div>
                 </div>
 
-
-
-                {/* Expenses */}
-                {/* <div className=" dark:bg-slate-900 rounded-2xl p-6 flex-1 flex flex-col"> */}
-                {/* <h2 className="text-2xl font-semibold mb-6 text-slate-800 dark:text-slate-100">
-                    All Expenses ({sortedExpenses?.length || 0})
-                </h2> */}
-
-                {/* Expense List */
-                    sortedExpenses && (
-                        <>
-                            {/* Mobile Card Layout */}
-                            <div className="md:hidden space-y-3">
-                                {isLoading ? (
-                                    <div className="text-center py-12">
-                                        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400"></div>
-                                        <p className="mt-4 text-slate-600 dark:text-slate-400">Loading expenses...</p>
-                                    </div>
-                                ) : paginatedExpenses.length === 0 ? (
-                                    <div className="flex flex-col items-center justify-center gap-3 py-12">
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="w-[200px] h-[200px] text-[#6A89A7]" width="512" height="512" viewBox="0 0 512 512"><path fill="currentColor" d="m426.645 273.941l.022 99.392l-170.667 96l-170.667-96l-.021-97.749l42.667 24.939l.021 47.85l106.667 59.99l-.022-74.027l21.502-13.189l21.165 13.018l.021 74.198L384 348.352l-.021-49.493zM208.019 57.681l47.391 27.99l.59-.338l.263.146l44.8281-26.492l179.404 104.569l-45.042 27.651l45.05 26.593l-180.519 105.42l-44.008-27.032l-45.39 27.898l-180.518-105.42l46.046-27.203l-47.552-29.212zM406.934 192l-151.039-83.072L107.892 192l148.003 83.072z" /></svg>
-                                        <h1 className="text-2xl font-semibold">No Expenses Found</h1>
-                                        <p className="text-slate-500 dark:text-slate-400">Try adding an expense by clicking add expense</p>
-                                    </div>
-                                ) : (
-                                    paginatedExpenses.map((expense) => {
-                                        const categoryColor = categories?.find(c => c.id === expense.category)?.color_code || '#6b7280';
-                                        return (
-                                            <div
-                                                key={expense.id}
-                                                className="bg-white dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-700 p-4 shadow-sm"
-                                            >
-                                                <div className="flex justify-between items-start mb-3">
-                                                    <div className="flex-1">
-                                                        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-1">
-                                                            {expense.title}
-                                                        </h3>
-                                                        {expense.description && (
-                                                            <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">
-                                                                {expense.description}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                    <span className="text-xl font-bold text-slate-900 dark:text-white ml-3">
-                                                        ₱{parseFloat(expense.amount).toFixed(2)}
-                                                    </span>
-                                                </div>
-
-                                                <div className="flex items-center gap-2 mb-3">
-                                                    {expense.category_name && (
-                                                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-slate-300">
-                                                            {expense.category_name}
-                                                            <span
-                                                                className="w-3 h-3 rounded-full"
-                                                                style={{ backgroundColor: categoryColor }}
-                                                            />
-                                                        </span>
+                {/* Expense List */}
+                {sortedExpenses && (
+                    <>
+                        {/* Mobile Card Layout */}
+                        <div className="md:hidden space-y-3">
+                            {isLoading ? (
+                                <div className="text-center py-12">
+                                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400"></div>
+                                    <p className="mt-4 text-slate-600 dark:text-slate-400">Loading expenses...</p>
+                                </div>
+                            ) : paginatedExpenses.length === 0 ? (
+                                <div className="flex flex-col items-center justify-center gap-3 py-12">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="w-[200px] h-[200px] text-[#6A89A7]" width="512" height="512" viewBox="0 0 512 512"><path fill="currentColor" d="m426.645 273.941l.022 99.392l-170.667 96l-170.667-96l-.021-97.749l42.667 24.939l.021 47.85l106.667 59.99l-.022-74.027l21.502-13.189l21.165 13.018l.021 74.198L384 348.352l-.021-49.493zM208.019 57.681l47.391 27.99l.59-.338l.263.146l44.8281-26.492l179.404 104.569l-45.042 27.651l45.05 26.593l-180.519 105.42l-44.008-27.032l-45.39 27.898l-180.518-105.42l46.046-27.203l-47.552-29.212zM406.934 192l-151.039-83.072L107.892 192l148.003 83.072z" /></svg>
+                                    <h1 className="text-2xl font-semibold">No Expenses Found</h1>
+                                    <p className="text-slate-500 dark:text-slate-400">Try adding an expense by clicking add expense</p>
+                                </div>
+                            ) : (
+                                paginatedExpenses.map((expense) => {
+                                    const categoryColor = categories?.find(c => c.id === expense.category)?.color_code || '#6b7280';
+                                    return (
+                                        <div
+                                            key={expense.id}
+                                            className="bg-white dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-700 p-4 shadow-sm"
+                                        >
+                                            <div className="flex justify-between items-start mb-3">
+                                                <div className="flex-1">
+                                                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-1">
+                                                        {expense.title}
+                                                    </h3>
+                                                    {expense.description && (
+                                                        <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">
+                                                            {expense.description}
+                                                        </p>
                                                     )}
-                                                    <span className="text-sm text-slate-600 dark:text-slate-400">
-                                                        {formatDate(expense.date)}
-                                                    </span>
                                                 </div>
-
-                                                <div className="flex gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
-                                                    <button
-                                                        onClick={() => handleEdit(expense)}
-                                                        className="flex-1 bg-[#497E21] dark:bg-[#497E21]/80 dark:hover:bg-[#497E21]/70 px-4 py-2 rounded text-white hover:bg-[#497E21]/80 transition-colors text-sm font-medium"
-                                                    >
-                                                        Edit
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleDelete(expense.id)}
-                                                        disabled={deleteExpense.isPending}
-                                                        className="flex-1 bg-[#D90000] dark:bg-[#D90000]/80 dark:hover:bg-[#D90000]/70 px-4 py-2 rounded text-white hover:bg-[#D90000]/80 transition-colors text-sm font-medium"
-                                                    >
-                                                        Delete
-                                                    </button>
-                                                </div>
+                                                <span className="text-xl font-bold text-slate-900 dark:text-white ml-3">
+                                                    ₱{parseFloat(expense.amount).toFixed(2)}
+                                                </span>
                                             </div>
-                                        );
-                                    })
-                                )}
-                            </div>
-                            {/* Mobile Card Layout */}
-                            <div className="md:hidden space-y-3">
-                                {isLoading ? (
-                                    <div className="text-center py-12">
-                                        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400"></div>
-                                        <p className="mt-4 text-slate-600 dark:text-slate-400">Loading expenses...</p>
-                                    </div>
-                                ) : paginatedExpenses.length === 0 ? (
-                                    <div className="flex flex-col items-center justify-center gap-3 py-12">
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="w-[200px] h-[200px] text-[#6A89A7]" width="512" height="512" viewBox="0 0 512 512"><path fill="currentColor" d="m426.645 273.941l.022 99.392l-170.667 96l-170.667-96l-.021-97.749l42.667 24.939l.021 47.85l106.667 59.99l-.022-74.027l21.502-13.189l21.165 13.018l.021 74.198L384 348.352l-.021-49.493zM208.019 57.681l47.391 27.99l.59-.338l.263.146l44.8281-26.492l179.404 104.569l-45.042 27.651l45.05 26.593l-180.519 105.42l-44.008-27.032l-45.39 27.898l-180.518-105.42l46.046-27.203l-47.552-29.212zM406.934 192l-151.039-83.072L107.892 192l148.003 83.072z" /></svg>
-                                        <h1 className="text-2xl font-semibold">No Expenses Found</h1>
-                                        <p className="text-slate-500 dark:text-slate-400">Try adding an expense by clicking add expense</p>
-                                    </div>
-                                ) : (
-                                    paginatedExpenses.map((expense) => {
-                                        const categoryColor = categories?.find(c => c.id === expense.category)?.color_code || '#6b7280';
-                                        return (
-                                            <div
-                                                key={expense.id}
-                                                className="bg-white dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-700 p-4 shadow-sm"
+
+                                            <div className="flex items-center gap-2 mb-3">
+                                                {expense.category_name && (
+                                                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-slate-300">
+                                                        {expense.category_name}
+                                                        <span
+                                                            className="w-3 h-3 rounded-full"
+                                                            style={{ backgroundColor: categoryColor }}
+                                                        />
+                                                    </span>
+                                                )}
+                                                <span className="text-sm text-slate-600 dark:text-slate-400">
+                                                    {formatDate(expense.date)}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
+                                                <button
+                                                    onClick={() => handleEdit(expense)}
+                                                    className="flex-1 bg-[#497E21] dark:bg-[#497E21]/80 dark:hover:bg-[#497E21]/70 px-4 py-2 rounded text-white hover:bg-[#497E21]/80 transition-colors text-sm font-medium"
+                                                >
+                                                    Edit
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDelete(expense.id)}
+                                                    disabled={deleteExpense.isPending}
+                                                    className="flex-1 bg-[#D90000] dark:bg-[#D90000]/80 dark:hover:bg-[#D90000]/70 px-4 py-2 rounded text-white hover:bg-[#D90000]/80 transition-colors text-sm font-medium"
+                                                >
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            )}
+                        </div>
+
+                        {/* Tablet/Desktop Table Layout */}
+                        <div className="hidden md:block overflow-x-auto border rounded-xl">
+                            <table className="w-full min-w-[640px] text-left border-collapse border dark:border-slate-700 bg-white dark:bg-slate-900 rounded-xl overflow-hidden">
+                                {(paginatedExpenses.length > 0) && (
+                                    <thead>
+                                        <tr className="bg-white dark:bg-slate-800">
+                                            <th className="py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-large text-slate-500 dark:text-slate-400 border dark:border-slate-700">Name</th>
+                                            <th className="hidden lg:table-cell py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-large text-slate-500 dark:text-slate-400 border dark:border-slate-700">Description</th>
+                                            <th className="hidden md:table-cell py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-large text-slate-500 dark:text-slate-400 border dark:border-slate-700">Category</th>
+                                            <th
+                                                className="py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-large text-slate-500 dark:text-slate-400 border dark:border-slate-700 cursor-pointer group hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors select-none"
+                                                onClick={() => requestSort('amount')}
                                             >
-                                                <div className="flex justify-between items-start mb-3">
-                                                    <div className="flex-1">
-                                                        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-1">
-                                                            {expense.title}
-                                                        </h3>
-                                                        {expense.description && (
-                                                            <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">
-                                                                {expense.description}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                    <span className="text-xl font-bold text-slate-900 dark:text-white ml-3">
-                                                        ₱{parseFloat(expense.amount).toFixed(2)}
-                                                    </span>
+                                                <div className="flex items-center">
+                                                    Amount
+                                                    {getSortIcon('amount')}
                                                 </div>
-
-                                                <div className="flex items-center gap-2 mb-3">
-                                                    {expense.category_name && (
-                                                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-slate-300">
-                                                            {expense.category_name}
-                                                            <span
-                                                                className="w-3 h-3 rounded-full"
-                                                                style={{ backgroundColor: categoryColor }}
-                                                            />
-                                                        </span>
-                                                    )}
-                                                    <span className="text-sm text-slate-600 dark:text-slate-400">
-                                                        {formatDate(expense.date)}
-                                                    </span>
+                                            </th>
+                                            <th
+                                                className="py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-large text-slate-500 dark:text-slate-400 border dark:border-slate-700 cursor-pointer group hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors select-none"
+                                                onClick={() => requestSort('date')}
+                                            >
+                                                <div className="flex items-center">
+                                                    Date
+                                                    {getSortIcon('date')}
                                                 </div>
-
-                                                <div className="flex gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
-                                                    <button
-                                                        onClick={() => handleEdit(expense)}
-                                                        className="flex-1 bg-[#497E21] dark:bg-[#497E21]/80 dark:hover:bg-[#497E21]/70 px-4 py-2 rounded text-white hover:bg-[#497E21]/80 transition-colors text-sm font-medium"
-                                                    >
-                                                        Edit
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleDelete(expense.id)}
-                                                        disabled={deleteExpense.isPending}
-                                                        className="flex-1 bg-[#D90000] dark:bg-[#D90000]/80 dark:hover:bg-[#D90000]/70 px-4 py-2 rounded text-white hover:bg-[#D90000]/80 transition-colors text-sm font-medium"
-                                                    >
-                                                        Delete
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        );
-                                    })
+                                            </th>
+                                            <th className="py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-large text-slate-500 dark:text-slate-400 border dark:border-slate-700 text-right">Actions</th>
+                                        </tr>
+                                    </thead>
                                 )}
-                            </div>
-
-                            {/* Tablet/Desktop Table Layout */}
-                            <div className="hidden md:block overflow-x-auto border rounded-xl">
-                                <table className="w-full min-w-[640px] text-left border-collapse border dark:border-slate-700 bg-white dark:bg-slate-900 rounded-xl overflow-hidden">
-                                    {(paginatedExpenses.length > 0) && (
-                                        <thead>
-                                            <tr className="bg-white dark:bg-slate-800">
-                                                <th className="py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-large text-slate-500 dark:text-slate-400 border dark:border-slate-700">Name</th>
-                                                <th className="hidden lg:table-cell py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-large text-slate-500 dark:text-slate-400 border dark:border-slate-700">Description</th>
-                                                <th className="hidden md:table-cell py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-large text-slate-500 dark:text-slate-400 border dark:border-slate-700">Category</th>
-                                                <th
-                                                    className="py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-large text-slate-500 dark:text-slate-400 border dark:border-slate-700 cursor-pointer group hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors select-none"
-                                                    onClick={() => requestSort('amount')}
-                                                >
-                                                    <div className="flex items-center">
-                                                        Amount
-                                                        {getSortIcon('amount')}
-                                                    </div>
-                                                </th>
-                                                <th
-                                                    className="py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-large text-slate-500 dark:text-slate-400 border dark:border-slate-700 cursor-pointer group hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors select-none"
-                                                    onClick={() => requestSort('date')}
-                                                >
-                                                    <div className="flex items-center">
-                                                        Date
-                                                        {getSortIcon('date')}
-                                                    </div>
-                                                </th>
-                                                <th className="py-3 md:py-4 px-2 md:px-4 text-sm md:text-lg font-large text-slate-500 dark:text-slate-400 border dark:border-slate-700 text-right">Actions</th>
-                                            </tr>
-                                        </thead>
-                                    )}
-                                    <tbody>
-                                        {isLoading ? (
-                                            <tr>
-                                                <td colSpan={6} className="text-center py-12  dark:border-slate-700">
-                                                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400"></div>
-                                                    <p className="mt-4 text-slate-600 dark:text-slate-400">Loading expenses...</p>
-                                                </td>
-                                            </tr>
-                                        ) : paginatedExpenses.length === 0 ? (
-                                            <td colSpan={4} className="py-12 border-r border-slate-300 dark:border-slate-700">
-                                                <div className=" flex flex-col items-center justify-center gap-3">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="w-[200px] h-[200px] text-[#6A89A7]" width="512" height="512" viewBox="0 0 512 512"><path fill="currentColor" d="m426.645 273.941l.022 99.392l-170.667 96l-170.667-96l-.021-97.749l42.667 24.939l.021 47.85l106.667 59.99l-.022-74.027l21.502-13.189l21.165 13.018l.021 74.198L384 348.352l-.021-49.493zM208.019 57.681l47.391 27.99l.59-.338l.263.146l44.8281-26.492l179.404 104.569l-45.042 27.651l45.05 26.593l-180.519 105.42l-44.008-27.032l-45.39 27.898l-180.518-105.42l46.046-27.203l-47.552-29.212zM406.934 192l-151.039-83.072L107.892 192l148.003 83.072z" /></svg>
-                                                    <h1 className="text-2xl font-semibold text-4xl">No Expenses Found</h1>
-                                                    <p className="text-slate-500 dark:text-slate-400 text-xl">Try adding an expense by clicking add expense</p>
-                                                </div>
+                                <tbody>
+                                    {isLoading ? (
+                                        <tr>
+                                            <td colSpan={6} className="text-center py-12  dark:border-slate-700">
+                                                <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400"></div>
+                                                <p className="mt-4 text-slate-600 dark:text-slate-400">Loading expenses...</p>
                                             </td>
-                                        ) : (
-                                            <>
-                                                {paginatedExpenses.map((expense, index) => (
-                                                    <tr
-                                                        key={expense.id}
-                                                        className={`hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors ${index % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-dove-blue dark:bg-slate-800/50'
-                                                            }`}
-                                                    >
-                                                        <td className="truncate max-w-[100px] md:max-w-[150px] w-24 md:w-36 overflow-hidden whitespace-nowrap py-3 md:py-4 px-2 md:px-4 text-slate-900 dark:text-slate-100 text-xs md:text-sm font-medium border-r border-r-slate-300 dark:border-slate-700">
-                                                            {expense.title}
-                                                        </td>
-                                                        <td className="hidden lg:table-cell truncate max-w-[200px] w-64 overflow-hidden whitespace-nowrap py-3 md:py-4 px-2 md:px-4 text-slate-600 dark:text-slate-400 text-xs md:text-sm border-r border-r-slate-300 dark:border-slate-700">
-                                                            {expense.description || '-'}
-                                                        </td>
-                                                        <td className="hidden md:table-cell w-32 md:w-40 py-3 md:py-4 px-2 md:px-4 border-r border-r-slate-300 dark:border-slate-700">
-                                                            {expense.category_name && (() => {
-                                                                const categoryColor = categories?.find(c => c.id === expense.category)?.color_code || '#6b7280';
-                                                                return (
-                                                                    <span className="inline-flex items-center gap-1 md:gap-2 px-2 md:px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-300">
-                                                                        <span className="truncate max-w-[80px]">{expense.category_name}</span>
-                                                                        <span
-                                                                            className="w-3 h-3 rounded-full flex-shrink-0"
-                                                                            style={{ backgroundColor: categoryColor }}
-                                                                        />
-                                                                    </span>
-                                                                );
-                                                            })()}
-                                                        </td>
-                                                        <td className="w-20 md:w-28 py-3 md:py-4 px-2 md:px-4 text-right font-medium text-xs md:text-sm dark:text-white border-r border-r-slate-300 dark:border-slate-700">
-                                                            <span className="hidden sm:inline">₱</span>{parseFloat(expense.amount).toFixed(2)}
-                                                        </td>
-                                                        <td className="w-24 md:w-36 truncate overflow-hidden whitespace-nowrap py-3 md:py-4 px-2 md:px-4 text-slate-900 dark:text-slate-100 text-xs md:text-sm border-r border-r-slate-300 dark:border-slate-700">
-                                                            {formatDate(expense.date)}
-                                                        </td>
-                                                        <td className="w-32 md:w-44 py-3 md:py-4 px-2 md:px-4 text-right border-r border-r-slate-300 dark:border-slate-700">
-                                                            <div className="flex flex-col md:flex-row justify-end gap-1 md:gap-2">
-                                                                <button
-                                                                    onClick={() => handleEdit(expense)}
-                                                                    className="bg-[#497E21] dark:bg-[#497E21]/80 dark:hover:bg-[#497E21]/70 px-2 md:px-4 py-1 md:py-2 rounded text-white hover:bg-[#497E21]/80 transition-colors text-xs md:text-sm"
-                                                                >
-                                                                    Edit
-                                                                </button>
-                                                                <button
-                                                                    onClick={() => handleDelete(expense.id)}
-                                                                    disabled={deleteExpense.isPending}
-                                                                    className="bg-[#D90000] dark:bg-[#D90000]/80 dark:hover:bg-[#D90000]/70 px-2 md:px-4 py-1 md:py-2 rounded text-white hover:bg-[#D90000]/80 transition-colors text-xs md:text-sm"
-                                                                >
-                                                                    Delete
-                                                                </button>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                                {/* Empty placeholder rows */}
-                                                {Array.from({ length: Math.max(0, itemsPerPage - paginatedExpenses.length) }).map((_, index) => (
-                                                    <tr
-                                                        key={`empty-${index}`}
-                                                        className={`${(paginatedExpenses.length + index) % 2 === 0
-                                                            ? 'bg-white dark:bg-slate-900'
-                                                            : 'bg-dove-blue dark:bg-slate-800/50'
-                                                            }`}
-                                                    >
-                                                        <td className="py-3 md:py-4 px-2 md:px-4 border border-slate-300 dark:border-slate-700">&nbsp;</td>
-                                                        <td className="hidden lg:table-cell py-3 md:py-4 px-2 md:px-4 border border-slate-300 dark:border-slate-700">&nbsp;</td>
-                                                        <td className="hidden md:table-cell py-3 md:py-4 px-2 md:px-4 border border-slate-300 dark:border-slate-700">&nbsp;</td>
-                                                        <td className="py-3 md:py-4 px-2 md:px-4 border border-slate-300 dark:border-slate-700">&nbsp;</td>
-                                                        <td className="py-3 md:py-4 px-2 md:px-4 border border-slate-300 dark:border-slate-700">&nbsp;</td>
-                                                        <td className="py-3 md:py-4 px-2 md:px-4 border border-slate-300 dark:border-slate-700">&nbsp;</td>
-                                                    </tr>
-                                                ))}
-                                            </>
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </>
-                    )}
+                                        </tr>
+                                    ) : paginatedExpenses.length === 0 ? (
+                                        <td colSpan={4} className="py-12 border-r border-slate-300 dark:border-slate-700">
+                                            <div className=" flex flex-col items-center justify-center gap-3">
+                                                <svg xmlns="http://www.w3.org/2000/svg" className="w-[200px] h-[200px] text-[#6A89A7]" width="512" height="512" viewBox="0 0 512 512"><path fill="currentColor" d="m426.645 273.941l.022 99.392l-170.667 96l-170.667-96l-.021-97.749l42.667 24.939l.021 47.85l106.667 59.99l-.022-74.027l21.502-13.189l21.165 13.018l.021 74.198L384 348.352l-.021-49.493zM208.019 57.681l47.391 27.99l.59-.338l.263.146l44.8281-26.492l179.404 104.569l-45.042 27.651l45.05 26.593l-180.519 105.42l-44.008-27.032l-45.39 27.898l-180.518-105.42l46.046-27.203l-47.552-29.212zM406.934 192l-151.039-83.072L107.892 192l148.003 83.072z" /></svg>
+                                                <h1 className="text-2xl font-semibold text-4xl">No Expenses Found</h1>
+                                                <p className="text-slate-500 dark:text-slate-400 text-xl">Try adding an expense by clicking add expense</p>
+                                            </div>
+                                        </td>
+                                    ) : (
+                                        <>
+                                            {paginatedExpenses.map((expense, index) => (
+                                                <tr
+                                                    key={expense.id}
+                                                    className={`hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors ${index % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-dove-blue dark:bg-slate-800/50'
+                                                        }`}
+                                                >
+                                                    <td className="truncate max-w-[100px] md:max-w-[150px] w-24 md:w-36 overflow-hidden whitespace-nowrap py-3 md:py-4 px-2 md:px-4 text-slate-900 dark:text-slate-100 text-xs md:text-sm font-medium border-r border-r-slate-300 dark:border-slate-700">
+                                                        {expense.title}
+                                                    </td>
+                                                    <td className="hidden lg:table-cell truncate max-w-[200px] w-64 overflow-hidden whitespace-nowrap py-3 md:py-4 px-2 md:px-4 text-slate-600 dark:text-slate-400 text-xs md:text-sm border-r border-r-slate-300 dark:border-slate-700">
+                                                        {expense.description || '-'}
+                                                    </td>
+                                                    <td className="hidden md:table-cell w-32 md:w-40 py-3 md:py-4 px-2 md:px-4 border-r border-r-slate-300 dark:border-slate-700">
+                                                        {expense.category_name && (() => {
+                                                            const categoryColor = categories?.find(c => c.id === expense.category)?.color_code || '#6b7280';
+                                                            return (
+                                                                <span className="inline-flex items-center gap-1 md:gap-2 px-2 md:px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-300">
+                                                                    <span className="truncate max-w-[80px]">{expense.category_name}</span>
+                                                                    <span
+                                                                        className="w-3 h-3 rounded-full flex-shrink-0"
+                                                                        style={{ backgroundColor: categoryColor }}
+                                                                    />
+                                                                </span>
+                                                            );
+                                                        })()}
+                                                    </td>
+                                                    <td className="w-20 md:w-28 py-3 md:py-4 px-2 md:px-4 text-right font-medium text-xs md:text-sm dark:text-white border-r border-r-slate-300 dark:border-slate-700">
+                                                        <span className="hidden sm:inline">₱</span>{parseFloat(expense.amount).toFixed(2)}
+                                                    </td>
+                                                    <td className="w-24 md:w-36 truncate overflow-hidden whitespace-nowrap py-3 md:py-4 px-2 md:px-4 text-slate-900 dark:text-slate-100 text-xs md:text-sm border-r border-r-slate-300 dark:border-slate-700">
+                                                        {formatDate(expense.date)}
+                                                    </td>
+                                                    <td className="w-32 md:w-44 py-3 md:py-4 px-2 md:px-4 text-right border-r border-r-slate-300 dark:border-slate-700">
+                                                        <div className="flex flex-col md:flex-row justify-end gap-1 md:gap-2">
+                                                            <button
+                                                                onClick={() => handleEdit(expense)}
+                                                                className="bg-[#497E21] dark:bg-[#497E21]/80 dark:hover:bg-[#497E21]/70 px-2 md:px-4 py-1 md:py-2 rounded text-white hover:bg-[#497E21]/80 transition-colors text-xs md:text-sm"
+                                                            >
+                                                                Edit
+                                                            </button>
+                                                            <button
+                                                                onClick={() => handleDelete(expense.id)}
+                                                                disabled={deleteExpense.isPending}
+                                                                className="bg-[#D90000] dark:bg-[#D90000]/80 dark:hover:bg-[#D90000]/70 px-2 md:px-4 py-1 md:py-2 rounded text-white hover:bg-[#D90000]/80 transition-colors text-xs md:text-sm"
+                                                            >
+                                                                Delete
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                            {/* Empty placeholder rows */}
+                                            {Array.from({ length: Math.max(0, itemsPerPage - paginatedExpenses.length) }).map((_, index) => (
+                                                <tr
+                                                    key={`empty-${index}`}
+                                                    className={`${(paginatedExpenses.length + index) % 2 === 0
+                                                        ? 'bg-white dark:bg-slate-900'
+                                                        : 'bg-dove-blue dark:bg-slate-800/50'
+                                                        }`}
+                                                >
+                                                    <td className="py-3 md:py-4 px-2 md:px-4 border border-slate-300 dark:border-slate-700">&nbsp;</td>
+                                                    <td className="hidden lg:table-cell py-3 md:py-4 px-2 md:px-4 border border-slate-300 dark:border-slate-700">&nbsp;</td>
+                                                    <td className="hidden md:table-cell py-3 md:py-4 px-2 md:px-4 border border-slate-300 dark:border-slate-700">&nbsp;</td>
+                                                    <td className="py-3 md:py-4 px-2 md:px-4 border border-slate-300 dark:border-slate-700">&nbsp;</td>
+                                                    <td className="py-3 md:py-4 px-2 md:px-4 border border-slate-300 dark:border-slate-700">&nbsp;</td>
+                                                    <td className="py-3 md:py-4 px-2 md:px-4 border border-slate-300 dark:border-slate-700">&nbsp;</td>
+                                                </tr>
+                                            ))}
+                                        </>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </>
+                )}
+
                 {/* Pagination Controls */}
                 <div className='mt-auto'>
                     <PaginationFooter
@@ -729,6 +630,7 @@ export default function ExpensesPage() {
                         onItemsPerPageChange={handleItemsPerPageChange}
                     />
                 </div>
+
                 <Modal
                     isOpen={isAppModalOpen}
                     onClose={() => setIsConfirmCancelOpen(true)}
@@ -751,11 +653,6 @@ export default function ExpensesPage() {
                                     className="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-slate-500 outline-none transition pr-10"
                                     placeholder="Expense Name"
                                 />
-                                <datalist id="title-suggestions">
-                                    {uniqueTitles.map((title) => (
-                                        <option key={title} value={title} />
-                                    ))}
-                                </datalist>
                                 <datalist id="title-suggestions">
                                     {uniqueTitles.map((title) => (
                                         <option key={title} value={title} />
@@ -842,7 +739,6 @@ export default function ExpensesPage() {
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                                         </svg>
                                     </button>
-                                    {/* Color indicator circle for selected */}
                                     <span
                                         className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 pointer-events-none"
                                         style={{
@@ -851,7 +747,6 @@ export default function ExpensesPage() {
                                                 : 'transparent'
                                         }}
                                     />
-                                    {/* Dropdown menu */}
                                     <div
                                         id="category-dropdown"
                                         className="hidden absolute z-50 w-full mt-1 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg shadow-lg max-h-60 overflow-y-auto"
@@ -896,7 +791,6 @@ export default function ExpensesPage() {
                                     <input
                                         type="text"
                                         value={formData.category || ''}
-                                        // required // Removed required to allow optional category logic if needed, but form validation handles it
                                         className="absolute top-8 opacity-0 pointer-events-none"
                                         readOnly
                                     />
