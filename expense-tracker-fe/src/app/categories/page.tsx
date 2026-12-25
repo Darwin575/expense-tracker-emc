@@ -306,18 +306,6 @@ export default function CategoriesPage() {
                             <div className="flex flex-col items-center justify-center gap-3 py-12">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-[200px] h-[200px] text-[#6A89A7]" width="512" height="512" viewBox="0 0 512 512"><path fill="currentColor" d="m426.645 273.941l.022 99.392l-170.667 96l-170.667-96l-.021-97.749l42.667 24.939l.021 47.85l106.667 59.99l-.022-74.027l21.502-13.189l21.165 13.018l.021 74.198L384 348.352l-.021-49.493zM208.019 57.681l47.391 27.99l.59-.338l.263.146l44.8281-26.492l179.404 104.569l-45.042 27.651l45.05 26.593l-180.519 105.42l-44.008-27.032l-45.39 27.898l-180.518-105.42l46.046-27.203l-47.552-29.212zM406.934 192l-151.039-83.072L107.892 192l148.003 83.072z" /></svg>
                                 <h1 className="text-2xl font-semibold">No Categories Found</h1>
-
-                    {/* Mobile Card Layout */}
-                    <div className="md:hidden space-y-3">
-                        {isLoading ? (
-                            <div className="text-center py-12">
-                                <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400"></div>
-                                <p className="mt-4 text-slate-600 dark:text-slate-400">Loading categories...</p>
-                            </div>
-                        ) : paginatedCategories.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center gap-3 py-12">
-                                <svg xmlns="http://www.w3.org/2000/svg" className="w-[200px] h-[200px] text-[#6A89A7]" width="512" height="512" viewBox="0 0 512 512"><path fill="currentColor" d="m426.645 273.941l.022 99.392l-170.667 96l-170.667-96l-.021-97.749l42.667 24.939l.021 47.85l106.667 59.99l-.022-74.027l21.502-13.189l21.165 13.018l.021 74.198L384 348.352l-.021-49.493zM208.019 57.681l47.391 27.99l.59-.338l.263.146l44.8281-26.492l179.404 104.569l-45.042 27.651l45.05 26.593l-180.519 105.42l-44.008-27.032l-45.39 27.898l-180.518-105.42l46.046-27.203l-47.552-29.212zM406.934 192l-151.039-83.072L107.892 192l148.003 83.072z" /></svg>
-                                <h1 className="text-2xl font-semibold">No Categories Found</h1>
                                 <p className="text-slate-500 dark:text-slate-400">Try adding a category by clicking add category</p>
                             </div>
                         ) : (
@@ -391,7 +379,7 @@ export default function CategoriesPage() {
                                             <div className=" flex flex-col items-center justify-center gap-3">
                                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-[200px] h-[200px] text-[#6A89A7]" width="512" height="512" viewBox="0 0 512 512"><path fill="currentColor" d="m426.645 273.941l.022 99.392l-170.667 96l-170.667-96l-.021-97.749l42.667 24.939l.021 47.85l106.667 59.99l-.022-74.027l21.502-13.189l21.165 13.018l.021 74.198L384 348.352l-.021-49.493zM208.019 57.681l47.391 27.99l.59-.338l.263.146l44.8281-26.492l179.404 104.569l-45.042 27.651l45.05 26.593l-180.519 105.42l-44.008-27.032l-45.39 27.898l-180.518-105.42l46.046-27.203l-47.552-29.212zM406.934 192l-151.039-83.072L107.892 192l148.003 83.072z" /></svg>
                                                 <h1 className="text-2xl font-semibold text-4xl">No Categories Found</h1>
-                                                <p className="text-slate-500 dark:text-slate-400 text-xl">Try adding an expense by clicking add expense</p>
+                                                <p className="text-slate-500 dark:text-slate-400 text-xl">Try adding a category by clicking add category</p>
                                             </div>
                                         </td>
                                     </tr>
@@ -640,4 +628,3 @@ export default function CategoriesPage() {
         </ProtectedRoute>
     );
 }
-
