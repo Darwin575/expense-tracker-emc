@@ -261,7 +261,7 @@ export default function Navigation({ collapsed, setCollapsed }: NavigationProps)
                                 </Link>
                             )}
 
-                            <div className={collapsed ? 'md:hidden' : ''}>
+                            <div>
                                 <ThemeToggle />
                             </div>
 
