@@ -60,16 +60,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className="h-screen overflow-hidden bg-slate-50 dark:bg-slate-900">
             <Navigation collapsed={collapsed} setCollapsed={setCollapsed} />
             <main
-                className={`
-                    h-full overflow-y-auto transition-all duration-300 ease-in-out
-                    ${collapsed ? 'pl-20' : 'pl-64'}
-                `}
-            >
-                {/* Add a container for content to ensure spacing is consistent */}
-                <div className="min-h-full">
-                    {children}
-                </div>
-            </main>
+    className={`
+        h-full overflow-y-auto pt-14 md:pt-0 transition-all duration-300 ease-in-out
+        ${collapsed ? 'md:pl-20' : 'md:pl-64'}
+    `}
+>
+    {/* Add a container for content to ensure spacing is consistent */}
+    <div className="min-h-full">
+        {children}
+    </div>
+</main>
+
         </div>
     )
 }
